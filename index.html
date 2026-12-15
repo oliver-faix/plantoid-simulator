@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plantoid — Technorama Virtual LED Tree & Block Programming</title>
+  <link rel="stylesheet" href="styles.css" />
+  <!-- Google Blockly v9.3.3 (includes Zelos renderer and FieldColour built-in) -->
+  <script src="https://unpkg.com/blockly@9.3.3/blockly.min.js"></script>
+</head>
+<body>
+  <!-- Top Kiosk Control Bar -->
+  <header class="kiosk-header">
+    <div class="brand-title">
+      <span class="plus-circle">+</span>
+      <div class="brand-text">
+        <span class="brand-main">Plantoid</span>
+        <span class="brand-sub">Unofficial Virtual Simulator · Inspired by Technorama</span>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <button id="aiHelperBtn" type="button" class="header-pill-btn ai-pill-btn" title="Generate new examples with AI">
+        &#10024; AI Helper
+      </button>
+      <button id="creditsBtn" type="button" class="header-pill-btn" title="About, Credits &amp; Legal Notice">
+        Credits
+      </button>
+
+      <!-- UK Flag / Language selector as in exhibit UI -->
+      <div class="lang-selector" title="Interface Language">
+        <svg class="flag-icon" viewBox="0 0 60 30" width="28" height="18">
+          <clipPath id="s"><path d="M0,0 v30 h60 v-30 z"/></clipPath>
+          <clipPath id="t"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/></clipPath>
+          <g clip-path="url(#s)">
+            <path d="M0,0 v30 h60 v-30 z" fill="#012169"/>
+            <path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/>
+            <path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#t)" stroke="#C8102E" stroke-width="4"/>
+            <path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/>
+            <path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/>
+          </g>
+        </svg>
+        <span class="caret">▼</span>
+      </div>
+
+      <!-- Show source code toggle -->
+      <label class="toggle-control">
+        <input type="checkbox" id="toggleSourceCode" checked />
+        <span class="toggle-track"></span>
+        <span class="toggle-label">Show source code</span>
+      </label>
+
+      <!-- Live mode toggle -->
+      <label class="toggle-control">
+        <input type="checkbox" id="toggleLiveMode" />
+        <span class="toggle-track"></span>
+        <span class="toggle-label">Live mode</span>
+      </label>
+
+      <!-- Play / Stop Button -->
+      <button id="playStopBtn" class="play-stop-btn" title="Start / Stop Program">
+        <svg id="playIcon" viewBox="0 0 24 24" width="24" height="24">
+          <polygon points="7,4 20,12 7,20" fill="currentColor" />
+        </svg>
+        <svg id="stopIcon" viewBox="0 0 24 24" width="22" height="22" style="display:none;">
+          <rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor" />
+        </svg>
+      </button>
+
+      <!-- Orange Broom Delete / Clear Button -->
+      <button id="clearBtn" class="broom-clear-btn" title="Clear graphical programming screen & reset tree">
+        <svg viewBox="0 0 48 36" width="38" height="28">
+          <!-- Sparkles -->
+          <path d="M9 8 L11 11 L9 14 L7 11 Z" fill="none" stroke="#fff" stroke-width="1.6"/>
+          <path d="M15 17 L16.5 19.5 L15 22 L13.5 19.5 Z" fill="none" stroke="#fff" stroke-width="1.5"/>
+          <path d="M33 9 L35 12 L33 15 L31 12 Z" fill="none" stroke="#fff" stroke-width="1.6"/>
+          <path d="M39 18 L40.5 20.5 L39 23 L37.5 20.5 Z" fill="none" stroke="#fff" stroke-width="1.5"/>
+          <!-- Broom handle -->
+          <path d="M24 4 L24 18" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+          <!-- Broom collar -->
+          <rect x="20" y="18" width="8" height="3.5" rx="1" fill="none" stroke="#fff" stroke-width="2"/>
+          <!-- Broom bristles -->
+          <path d="M19 21.5 L15 31 L29 31 L27 21.5 Z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M20 31 L21.5 26 M24 31 L25 25" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Exhibit Workspace -->
+  <main class="kiosk-main">
+    <!-- Left Category & Example Sidebar -->
+    <aside class="category-sidebar">
+      <ul class="category-list">
+        <li class="cat-item" data-category="LIGHT" style="--cat-color: #d92414;">
+          <span class="cat-bar"></span>
+          <span class="cat-text">LIGHT</span>
+        </li>
+        <li class="cat-item" data-category="COLOR" style="--cat-color: #eb8c1f;">
+          <span class="cat-bar"></span>
+          <span class="cat-text">COLOR</span>
+        </li>
+        <li class="cat-item" data-category="CONTROL" style="--cat-color: #ebc31f;">
+          <span class="cat-bar"></span>
+          <span class="cat-text">CONTROL</span>
+        </li>
+        <li class="cat-item" data-category="LOGIC" style="--cat-color: #8ed629;">
+          <span class="cat-bar"></span>
+          <span class="cat-text">LOGIC</span>
+        </li>
+        <li class="cat-item" data-category="MATH" style="--cat-color: #52d99b;">
+          <span class="cat-bar"></span>
+          <span class="cat-text">MATH</span>
+        </li>
+        <li class="cat-item" data-category="VARIABLES" style="--cat-color: #218ef5;">
+          <span class="cat-bar"></span>
+          <span class="cat-text">VARIABLES</span>
+        </li>
+      </ul>
+
+      <div class="sidebar-divider"></div>
+
+      <ul class="example-list">
+        <li class="example-item active" data-example="1" title="Random branch & random color">
+          <span class="ex-bar"></span>
+          <span class="ex-text">EXAMPLE 1</span>
+        </li>
+        <li class="example-item" data-example="2" title="Left-to-right HSL rainbow sweep">
+          <span class="ex-bar"></span>
+          <span class="ex-text">EXAMPLE 2</span>
+        </li>
+        <li class="example-item" data-example="3" title="Top-down equidistant color bands">
+          <span class="ex-bar"></span>
+          <span class="ex-text">EXAMPLE 3</span>
+        </li>
+        <li class="example-item" data-example="4" title="22x28 HSL plasma wave">
+          <span class="ex-bar"></span>
+          <span class="ex-text">EXAMPLE 4</span>
+        </li>
+        <li class="example-item" data-example="5" title="Sap Flow & Canopy Bloom">
+          <span class="ex-bar"></span>
+          <span class="ex-text">EXAMPLE 5</span>
+        </li>
+        <li class="example-item" data-example="6" title="Lightning Strike & Crown Shockwave">
+          <span class="ex-bar"></span>
+          <span class="ex-text">EXAMPLE 6</span>
+        </li>
+        <li class="example-item" data-example="7" title="Radial Heartbeat Pulse from Fork">
+          <span class="ex-bar"></span>
+          <span class="ex-text">EXAMPLE 7</span>
+        </li>
+        <li class="example-item" data-example="8" title="Enchanted Firefly Swarm & Starbursts">
+          <span class="ex-bar"></span>
+          <span class="ex-text">EXAMPLE 8</span>
+        </li>
+        <li class="example-item" data-example="9" title="Single Drops Filling Individual Branches">
+          <span class="ex-bar"></span>
+          <span class="ex-text">EXAMPLE 9</span>
+        </li>
+        <li class="example-item" data-example="10" title="Power Harmonic Shimmer ((x + 10) × y^10 + z)">
+          <span class="ex-bar"></span>
+          <span class="ex-text">EXAMPLE 10</span>
+        </li>
+        <li class="example-item" data-example="11" title="Vertical Harmonic Wave ((y ÷ 10) × (z ÷ 1) + z)">
+          <span class="ex-bar"></span>
+          <span class="ex-text">EXAMPLE 11</span>
+        </li>
+      </ul>
+
+      <div class="sidebar-divider"></div>
+
+      <div class="user-examples-section">
+        <div class="user-examples-header">
+          <span class="user-examples-title">MY EXAMPLES</span>
+          <button id="saveExampleBtn" type="button" class="save-example-btn" title="Save current workspace locally">
+            + Save
+          </button>
+        </div>
+        <ul id="userExampleList" class="user-example-list"></ul>
+        <p id="userExamplesEmpty" class="user-examples-empty">No saved examples yet</p>
+      </div>
+    </aside>
+
+    <!-- Blockly Graphical Programming Area -->
+    <section class="workspace-pane">
+      <div id="blocklyDiv" class="blockly-container"></div>
+    </section>
+
+    <!-- Generated Source Code Panel -->
+    <section id="sourceCodePane" class="source-code-pane">
+      <div class="source-code-frame">
+        <div class="source-code-toolbar">
+          <button id="fxBtn" class="code-pill-btn" title="Toggle helper function definitions">f(x)</button>
+          <span class="source-code-title" id="statusBadge">Ready</span>
+          <button id="infoBtn" class="code-pill-btn" title="About Plantoid Code API">i</button>
+        </div>
+        <div id="codeInfoModal" class="code-info-banner" style="display:none;">
+          <strong>Plantoid Runtime API:</strong>
+          <code>22</code> branches (<code>0..21</code>), <code>476</code> visible pixels (<code>0..475</code>), virtual height <code>28</code> (<code>0..27</code>).
+          Functions: <code>startIndex(branch)</code>, <code>setHex(pixel, hex)</code>, <code>setSegmentHex(branch, y, hex)</code>, <code>setAllHex(hex)</code>, <code>hslToHex(h, s, l)</code>, <code>await display()</code>, <code>await delay(ms)</code>.
+        </div>
+        <div id="sourceCodeContainer" class="source-code-scroll"></div>
+      </div>
+    </section>
+
+    <!-- Virtual Plantoid LED Tree Panel -->
+    <section class="tree-pane">
+      <div class="tree-canvas-wrapper">
+        <canvas id="treeCanvas" width="760" height="900"></canvas>
+      </div>
+    </section>
+  </main>
+
+  <!-- Save Example Dialog -->
+  <dialog id="saveExampleDialog" class="plantoid-dialog" aria-labelledby="saveDialogTitle">
+    <form id="saveExampleForm" method="dialog" class="dialog-card">
+      <div class="dialog-header">
+        <h1 id="saveDialogTitle">Save Example Locally</h1>
+        <button type="submit" value="cancel" class="dialog-close-btn" aria-label="Close">&times;</button>
+      </div>
+      <div class="dialog-body">
+        <label for="saveExampleName" class="dialog-label">Example name</label>
+        <input id="saveExampleName" type="text" class="dialog-input" maxlength="48" required autofocus placeholder="e.g. Cozy Campfire Glow" />
+        <p id="saveExampleHint" class="dialog-hint" aria-live="polite"></p>
+      </div>
+      <div class="dialog-footer">
+        <button type="submit" value="cancel" class="dialog-btn dialog-btn-secondary" formnovalidate>Cancel</button>
+        <button type="submit" value="save" id="saveDialogSubmit" class="dialog-btn dialog-btn-primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Rename Example Dialog -->
+  <dialog id="renameExampleDialog" class="plantoid-dialog" aria-labelledby="renameDialogTitle">
+    <form id="renameExampleForm" method="dialog" class="dialog-card">
+      <div class="dialog-header">
+        <h1 id="renameDialogTitle">Rename Example</h1>
+        <button type="submit" value="cancel" class="dialog-close-btn" aria-label="Close">&times;</button>
+      </div>
+      <div class="dialog-body">
+        <label for="renameExampleName" class="dialog-label">New name</label>
+        <input id="renameExampleName" type="text" class="dialog-input" maxlength="48" required autofocus />
+        <p id="renameExampleHint" class="dialog-hint" aria-live="polite"></p>
+      </div>
+      <div class="dialog-footer">
+        <button type="submit" value="cancel" class="dialog-btn dialog-btn-secondary" formnovalidate>Cancel</button>
+        <button type="submit" value="rename" class="dialog-btn dialog-btn-primary">Rename</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Delete Example Confirmation Dialog -->
+  <dialog id="deleteExampleDialog" class="plantoid-dialog" aria-labelledby="deleteDialogTitle">
+    <form method="dialog" class="dialog-card">
+      <div class="dialog-header">
+        <h1 id="deleteDialogTitle">Delete Saved Example?</h1>
+        <button type="submit" value="cancel" class="dialog-close-btn" aria-label="Close">&times;</button>
+      </div>
+      <div class="dialog-body">
+        <p id="deleteExampleMessage" class="dialog-copy"></p>
+      </div>
+      <div class="dialog-footer">
+        <button type="submit" value="delete" class="dialog-btn dialog-btn-danger">Delete</button>
+        <button type="submit" value="cancel" class="dialog-btn dialog-btn-secondary" autofocus>Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- AI Helper Dialog -->
+  <dialog id="aiHelperDialog" class="plantoid-dialog plantoid-dialog-wide" closedby="any" aria-labelledby="aiDialogTitle">
+    <div class="dialog-card">
+      <div class="dialog-header">
+        <h1 id="aiDialogTitle">&#10024; AI Example Helper</h1>
+        <button id="aiDialogCloseBtn" type="button" class="dialog-close-btn" aria-label="Close">&times;</button>
+      </div>
+      <div class="dialog-body">
+        <label for="aiPromptInput" class="dialog-label">Describe the light animation you want</label>
+        <textarea id="aiPromptInput" class="dialog-textarea" rows="3" autofocus placeholder="e.g. Cozy campfire flickering at the trunk with sparks floating up the branches..."></textarea>
+        <label class="ai-checkbox-row">
+          <input type="checkbox" id="aiModifyCurrent" />
+          <span>Modify my current workspace blocks</span>
+        </label>
+
+        <div class="ai-tabs" role="tablist" aria-label="AI Generation Mode">
+          <button id="aiTabCopyPaste" type="button" role="tab" aria-selected="true" aria-controls="aiPanelCopyPaste" class="ai-tab active">
+            Copy / Paste (Any AI)
+          </button>
+          <button id="aiTabOpenRouter" type="button" role="tab" aria-selected="false" aria-controls="aiPanelOpenRouter" class="ai-tab">
+            Direct AI (OpenRouter Free)
+          </button>
+        </div>
+
+        <!-- Tab 1: Zero-Key Copy/Paste -->
+        <div id="aiPanelCopyPaste" role="tabpanel" aria-labelledby="aiTabCopyPaste" class="ai-tab-panel">
+          <div class="ai-step-row">
+            <span class="ai-step-badge">1</span>
+            <span class="ai-step-text">Copy the ready-made prompt and send it to your favorite AI:</span>
+          </div>
+          <div class="ai-action-row">
+            <button id="aiCopyPromptBtn" type="button" class="dialog-btn dialog-btn-primary">Copy Prompt</button>
+            <span id="aiCopyConfirm" class="ai-inline-status" aria-live="polite"></span>
+            <div class="ai-quick-links">
+              <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" class="ai-ext-link">ChatGPT &#8599;</a>
+              <a href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer" class="ai-ext-link">Gemini &#8599;</a>
+              <a href="https://claude.ai/" target="_blank" rel="noopener noreferrer" class="ai-ext-link">Claude &#8599;</a>
+            </div>
+          </div>
+
+          <div class="ai-step-row">
+            <span class="ai-step-badge">2</span>
+            <label for="aiPasteInput" class="ai-step-text">Paste the AI's reply below and load it into Blockly:</label>
+          </div>
+          <textarea id="aiPasteInput" class="dialog-textarea dialog-textarea-mono" rows="5" placeholder="Paste the AI's full reply here (JSON or &lt;xml&gt; blocks)..."></textarea>
+          <div class="ai-action-row">
+            <button id="aiLoadPastedBtn" type="button" class="dialog-btn dialog-btn-primary">Load &amp; Run</button>
+          </div>
+        </div>
+
+        <!-- Tab 2: OpenRouter Free OAuth PKCE -->
+        <div id="aiPanelOpenRouter" role="tabpanel" aria-labelledby="aiTabOpenRouter" class="ai-tab-panel" hidden>
+          <div id="aiOrDisconnected" class="ai-or-box">
+            <p class="dialog-copy">
+              Sign in once with <strong>OpenRouter</strong> to generate directly in one click using free community models (<code>openrouter/free</code>).
+              No backend or manual API key required &mdash; your OAuth token stays only in this browser.
+            </p>
+            <p class="dialog-note">
+              Privacy note: Free-tier model providers on OpenRouter may log prompts for quality/training. Don't enter confidential data.
+            </p>
+            <div class="ai-action-row">
+              <button id="aiConnectOrBtn" type="button" class="dialog-btn dialog-btn-primary">Connect OpenRouter (Free)</button>
+            </div>
+          </div>
+
+          <div id="aiOrConnected" class="ai-or-box" hidden>
+            <div class="ai-or-status-bar">
+              <span class="ai-connected-pill">&#9679; OpenRouter Connected (<code>openrouter/free</code>)</span>
+              <button id="aiDisconnectOrBtn" type="button" class="dialog-btn dialog-btn-secondary dialog-btn-sm">Disconnect</button>
+            </div>
+            <div class="ai-action-row">
+              <button id="aiGenerateOrBtn" type="button" class="dialog-btn dialog-btn-primary">Generate &amp; Run</button>
+              <span id="aiOrGenStatus" class="ai-inline-status" aria-live="polite"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Shared Feedback Area -->
+        <div id="aiErrorBox" class="ai-feedback ai-feedback-error" hidden role="alert">
+          <p id="aiErrorText"></p>
+          <button id="aiCopyFixBtn" type="button" class="dialog-btn dialog-btn-secondary dialog-btn-sm" hidden>Copy Fix-It Prompt</button>
+        </div>
+
+        <div id="aiSuccessBox" class="ai-feedback ai-feedback-success" hidden>
+          <span id="aiSuccessText"></span>
+          <button id="aiQuickSaveBtn" type="button" class="dialog-btn dialog-btn-primary dialog-btn-sm">Save to MY EXAMPLES</button>
+        </div>
+      </div>
+      <div class="dialog-footer">
+        <button id="aiDialogDoneBtn" type="button" class="dialog-btn dialog-btn-secondary">Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Credits & Legal Notice Dialog -->
+  <dialog id="creditsDialog" class="plantoid-dialog plantoid-dialog-wide" closedby="any" aria-labelledby="creditsDialogTitle">
+    <div class="dialog-card">
+      <div class="dialog-header">
+        <h1 id="creditsDialogTitle">About, Credits &amp; Legal Notice</h1>
+        <button id="creditsCloseTopBtn" type="button" class="dialog-close-btn" aria-label="Close">&times;</button>
+      </div>
+      <div class="dialog-body dialog-legal-body">
+        <p class="dialog-copy">
+          This web application is an independent, unofficial virtual simulator inspired by the physical <strong>Plantoid</strong> interactive LED sculpture exhibit.
+        </p>
+
+        <h2 class="legal-heading">Original Exhibit Credits &amp; Ownership</h2>
+        <ul class="legal-list">
+          <li><strong>Exhibit Owner &amp; Co-Creator:</strong> Swiss Science Center Technorama (Winterthur, Switzerland) &mdash; Exhibit <code>11938.00 Plantoid</code></li>
+          <li><strong>Idea &amp; Realization:</strong> Digital Winterthur &amp; Swiss Science Center Technorama</li>
+          <li><strong>Original Block Programming Implementation:</strong> smoca AG, Winterthur</li>
+          <li><strong>Visual Block Framework:</strong> Google Blockly (Apache-2.0 License)</li>
+        </ul>
+
+        <h2 class="legal-heading">Legal &amp; Non-Affiliation Disclaimer</h2>
+        <p class="dialog-copy">
+          All rights, ownership, design, names, and trademarks of the physical <em>Plantoid</em> exhibit belong exclusively to the <strong>Swiss Science Center Technorama</strong>, <strong>Digital Winterthur</strong>, and <strong>smoca AG</strong>.
+          This simulator is a non-commercial educational recreation created independently without affiliation, sponsorship, or endorsement.
+        </p>
+        <p class="dialog-copy">
+          Simulator source code is released under the <strong>MIT License</strong> at
+          <a href="https://github.com/oliver-faix/plantoid-simulator" target="_blank" rel="noopener noreferrer" class="ai-ext-link">github.com/oliver-faix/plantoid-simulator &#8599;</a>.
+        </p>
+      </div>
+      <div class="dialog-footer">
+        <button id="creditsCloseBtn" type="button" class="dialog-btn dialog-btn-primary" autofocus>Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="tree-geometry.js"></script>
+  <script src="blocks-and-generator.js"></script>
+  <script src="ai-helper.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+# Local reference photos, videos & exhibit documentation (kept local on disk)
+Example1/
+Example2/
+Example3/
+Example4/
+New/
+*.jpg
+*.jpeg
+*.png
+*.heic
+*.HEIC
+*.mp4
+*.MP4
+*.pdf
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/

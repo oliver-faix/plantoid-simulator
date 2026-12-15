@@ -1,0 +1,36 @@
+MIT License
+
+Copyright (c) 2026 Oliver Faix
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+Notice of Non-Affiliation & Third-Party Rights
+
+This MIT License applies solely to the source code of this independent,
+unofficial web simulator.
+
+The original physical "Plantoid" exhibit (11938.00 Plantoid), its concept,
+physical sculpture, branding, and exhibit materials are owned by the Swiss
+Science Center Technorama (Winterthur, Switzerland), in collaboration with
+Digital Winterthur, with original exhibit block-programming implementation by
+smoca AG, Winterthur. Nothing in this license grants any rights to the names,
+trademarks, or physical designs of Swiss Science Center Technorama, Digital
+Winterthur, or smoca AG.
